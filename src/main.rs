@@ -13,10 +13,10 @@ async fn main() {
     let state = AppState::new();
 
     let router = Router::new()
-        .route("/", get(handle_creator))
-        .route("/join", get(handle_joiner))
-        .route("/listen", get(handle_listener))
-        .route("/report", get(handle_report));
+        .route("/report", get(handle_report))
+        .route("/listen/:listener_id", get(handle_listener))
+        .route("/join/:tunnel_id", get(handle_joiner))
+        .route("/:listener_id", get(handle_creator));
 
     let app = router.layer(CorsLayer::permissive()).with_state(state);
 

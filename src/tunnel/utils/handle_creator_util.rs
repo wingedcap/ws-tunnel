@@ -4,25 +4,24 @@ use tracing::error;
 
 use tokio::sync::mpsc;
 
-use axum::extract::ws::{Message, WebSocket};
+use axum::extract::{
+    Path,
+    ws::{Message, WebSocket},
+};
 
 use super::super::types::{AppState, Tunnel};
 
 use axum::{
-    extract::{Host, State, WebSocketUpgrade},
+    extract::{State, WebSocketUpgrade},
     http::StatusCode,
     response::Response,
 };
 
 pub async fn handle_creator(
-    Host(host): Host,
+    Path(listener_id): Path<String>,
     ws: WebSocketUpgrade,
     State(state): State<AppState>,
 ) -> Result<Response, StatusCode> {
-    let host_name = host.to_string().split(":").nth(0).unwrap().to_string();
-
-    let listener_id = host_name.split(".").nth(0).unwrap().to_string();
-
     if state.clone().listeners.get(&listener_id).is_some() {
         Ok(ws.on_upgrade(move |socket| handle_creator_ws(socket, listener_id, state)))
     } else {
